@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin — All Farmers</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #eef2f6; }
+        .topbar {
+            background: linear-gradient(135deg, #1a3c5c, #2d5c8c);
+            padding: 14px 24px; display: flex;
+            justify-content: space-between; align-items: center; color: white;
+        }
+        .topbar .title { font-size: 17px; font-weight: 700; }
+        .topbar a {
+            color: white; text-decoration: none; background: rgba(255,255,255,0.2);
+            padding: 7px 16px; border-radius: 20px; font-size: 13px; margin-left: 8px;
+        }
+        .content { max-width: 1200px; margin: 24px auto; padding: 0 20px; }
+        .summary {
+            background: white; border-radius: 14px; padding: 20px 26px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.06); margin-bottom: 20px;
+            display: flex; align-items: center; gap: 16px;
+        }
+        .summary .num { font-size: 34px; font-weight: 800; color: #1a3c5c; }
+        .summary .label { color: #777; font-size: 14px; }
+        .table-wrap {
+            background: white; border-radius: 14px; overflow: hidden;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+        }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th {
+            background: #1a3c5c; color: white; text-align: left;
+            padding: 12px 14px; font-weight: 600; white-space: nowrap;
+        }
+        td { padding: 12px 14px; border-bottom: 1px solid #eee; white-space: nowrap; }
+        tr:hover td { background: #f6f9fc; }
+        tr:last-child td { border-bottom: none; }
+        .empty { text-align: center; padding: 50px; color: #999; }
+        .scroll-x { overflow-x: auto; }
+        .badge {
+            background: #e3f2fd; color: #1565c0; padding: 3px 10px;
+            border-radius: 12px; font-size: 11px; font-weight: 600;
+        }
+        .tabs { display: flex; gap: 8px; margin-bottom: 18px; }
+        .tab-btn {
+            background: white; border: 2px solid #d6dee6; color: #1a3c5c;
+            padding: 10px 22px; border-radius: 10px; font-size: 14px;
+            font-weight: 700; cursor: pointer;
+        }
+        .tab-btn.active { background: #1a3c5c; color: white; border-color: #1a3c5c; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .tag { padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+        .tag.profit { background: #e8f5e9; color: #2e7d32; }
+        .tag.loss { background: #ffebee; color: #c62828; }
+        .search-bar {
+            display: flex; gap: 10px; margin-bottom: 18px;
+        }
+        .search-bar input {
+            flex: 1; padding: 12px 16px; border: 2px solid #d6dee6; border-radius: 10px;
+            font-size: 14px; outline: none;
+        }
+        .search-bar input:focus { border-color: #1a3c5c; }
+        .search-bar button {
+            background: #1a3c5c; color: white; border: none; padding: 12px 24px;
+            border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer;
+        }
+        .search-bar .clear-btn {
+            background: white; color: #1a3c5c; border: 2px solid #d6dee6;
+            padding: 12px 18px; border-radius: 10px; font-size: 14px; font-weight: 700;
+            text-decoration: none; display: flex; align-items: center;
+        }
+        .search-info { color: #777; font-size: 13px; margin-bottom: 14px; }
+        .pw-reveal-btn {
+            background: #fff3e0; color: #e65100; border: 1px solid #ffb74d;
+            padding: 4px 10px; border-radius: 6px; font-size: 11px; cursor: pointer; font-weight: 600;
+        }
+        .pw-value { font-family: monospace; font-weight: 700; color: #2e7d32; }
+    </style>
+</head>
+<body>
+<div class="topbar">
+    <span class="title">🛡️ Admin — Registered Farmers</span>
+    <div>
+        <a href="/login">🌾 Farmer Login</a>
+        <a href="/admin/logout">🚪 Admin Logout</a>
+    </div>
+</div>
+
+<div class="content">
+    <div class="summary">
+        <div class="num">{{ total }}</div>
+        <div class="label">{% if search_query %}Matching farmers (search: "{{ search_query }}"){% else %}Total farmers registered{% endif %}</div>
+    </div>
+
+    <form method="GET" action="/admin" class="search-bar">
+        <input type="text" name="q" value="{{ search_query }}"
+               placeholder="🔍 Search by name, phone, Aadhar, village, city, email, education...">
+        <button type="submit">Search</button>
+        {% if search_query %}
+        <a href="/admin" class="clear-btn">✖ Clear</a>
+        {% endif %}
+    </form>
+    {% if search_query %}
+    <div class="search-info">Showing {{ total }} result(s) matching "{{ search_query }}" — searches name, email, Aadhar, phone, village, city, country, land village/city, and education.</div>
+    {% endif %}
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="showTab('farmers', this)">👨‍🌾 Farmers</button>
+        <button class="tab-btn" onclick="showTab('crops', this)">🌾 Crop History &amp; Market Prices</button>
+    </div>
+
+    <div class="table-wrap tab-content active" id="tab-farmers">
+        {% if farmers %}
+        <div class="scroll-x">
+        <table>
+            <tr>
+                <th>ID</th>
+                <th>Farmer Name</th>
+                <th>Email</th>
+                <th>Aadhar</th>
+                <th>Age</th>
+                <th>Education</th>
+                <th>Phone</th>
+                <th>Password</th>
+                <th>Family Members</th>
+                <th>Village</th>
+                <th>City</th>
+                <th>Country</th>
+                <th>Land Village</th>
+                <th>Land City</th>
+                <th>Language</th>
+                <th>Registered On</th>
+            </tr>
+            {% for f in farmers %}
+            <tr>
+                <td><span class="badge">#{{ f.id }}</span></td>
+                <td>{{ f.farmer_name }}</td>
+                <td>{{ f.email }}</td>
+                <td>{{ f.aadhar }}</td>
+                <td>{{ f.age or '-' }}</td>
+                <td>{{ f.education or '-' }}</td>
+                <td>{{ f.phone }}</td>
+                <td>
+                    <span class="pw-value" id="pw-{{ f.id }}" data-revealed="0">••••••••</span>
+                    <button type="button" class="pw-reveal-btn" onclick="revealPassword({{ f.id }})">👁️ Show</button>
+                </td>
+                <td>{{ f.family_members or '-' }}</td>
+                <td>{{ f.village or '-' }}</td>
+                <td>{{ f.city or '-' }}</td>
+                <td>{{ f.country or '-' }}</td>
+                <td>{{ f.land_village or '-' }}</td>
+                <td>{{ f.land_city or '-' }}</td>
+                <td>{{ available_languages.get(f.language, 'English') }}</td>
+                <td>{{ f.created_at }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+        </div>
+        {% else %}
+        <div class="empty">{% if search_query %}No farmers match "{{ search_query }}".{% else %}No farmers have registered yet.{% endif %}</div>
+        {% endif %}
+    </div>
+
+    <div class="table-wrap tab-content" id="tab-crops">
+        {% if crop_history %}
+        <div class="scroll-x">
+        <table>
+            <tr>
+                <th>Farmer</th>
+                <th>Phone</th>
+                <th>Village/City</th>
+                <th>Year</th>
+                <th>Crop</th>
+                <th>Market Price</th>
+                <th>Result</th>
+                <th>Amount</th>
+                <th>Notes</th>
+                <th>Added On</th>
+            </tr>
+            {% for h in crop_history %}
+            <tr>
+                <td>{{ h.farmer_name }}</td>
+                <td>{{ h.phone }}</td>
+                <td>{{ h.village or '-' }}, {{ h.city or '-' }}</td>
+                <td>{{ h.year }}</td>
+                <td><strong>{{ h.crop_name }}</strong></td>
+                <td>{{ '₹' ~ h.market_price if h.market_price else '-' }}</td>
+                <td>
+                    {% if h.result_type == 'profit' %}
+                        <span class="tag profit">📈 Profit</span>
+                    {% else %}
+                        <span class="tag loss">📉 Loss</span>
+                    {% endif %}
+                </td>
+                <td>{{ '₹' ~ h.amount if h.amount else '-' }}</td>
+                <td>{{ h.notes or '-' }}</td>
+                <td>{{ h.created_at }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+        </div>
+        {% else %}
+        <div class="empty">No crop records added by any farmer yet.</div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+function showTab(name, btn) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    btn.classList.add('active');
+}
+</script>
+</body>
+</html>

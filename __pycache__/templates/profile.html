@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f4f0; }
+        .topbar {
+            background: linear-gradient(135deg, #1a5c2a, #2d8c4e);
+            padding: 14px 24px; display: flex;
+            justify-content: space-between; align-items: center; color: white;
+        }
+        .topbar a { color: white; text-decoration: none; background: rgba(255,255,255,0.2);
+            padding: 7px 16px; border-radius: 20px; font-size: 13px; margin-left: 8px; }
+        .content { max-width: 700px; margin: 30px auto; padding: 0 20px; }
+        .card {
+            background: white; border-radius: 16px;
+            padding: 30px; box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+        .profile-header { text-align: center; padding-bottom: 20px; border-bottom: 2px solid #e8f5e9; margin-bottom: 20px; }
+        .avatar { font-size: 60px; margin-bottom: 10px; }
+        .profile-header h2 { color: #1a5c2a; font-size: 24px; }
+        .profile-header p { color: #777; font-size: 14px; }
+        .section-title { font-size: 13px; font-weight: 700; color: #2d8c4e;
+            text-transform: uppercase; letter-spacing: 1px; margin: 20px 0 14px;
+            padding-bottom: 6px; border-bottom: 2px solid #e8f5e9; }
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        .info-item label { font-size: 12px; color: #999; font-weight: 600; text-transform: uppercase; }
+        .info-item p { font-size: 15px; color: #333; font-weight: 500; margin-top: 3px; }
+        .back-btn {
+            display: inline-block; background: linear-gradient(135deg, #1a5c2a, #2d8c4e);
+            color: white; padding: 12px 28px; border-radius: 10px;
+            text-decoration: none; font-weight: 700; margin-top: 10px;
+        }
+        .history-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+        .form-group { display: flex; flex-direction: column; gap: 5px; }
+        .form-group label { font-size: 12px; font-weight: 600; color: #555; }
+        .req { color: #e53935; }
+        .form-group input, .form-group select {
+            padding: 9px 12px; border: 2px solid #e0e0e0; border-radius: 8px;
+            font-size: 13px; outline: none;
+        }
+        .form-group input:focus, .form-group select:focus { border-color: #2d8c4e; }
+        .add-btn {
+            background: linear-gradient(135deg, #1a5c2a, #2d8c4e);
+            color: white; border: none; padding: 11px 22px;
+            border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer;
+        }
+        .add-btn:hover { opacity: 0.9; }
+        .history-table-wrap { overflow-x: auto; margin-top: 22px; }
+        .history-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .history-table th {
+            background: #f0f7f0; color: #1a5c2a; text-align: left;
+            padding: 10px 12px; font-weight: 700; white-space: nowrap;
+        }
+        .history-table td { padding: 10px 12px; border-bottom: 1px solid #eee; white-space: nowrap; }
+        .tag { padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+        .tag.profit { background: #e8f5e9; color: #2e7d32; }
+        .tag.loss { background: #ffebee; color: #c62828; }
+        .del-link { text-decoration: none; cursor: pointer; }
+        .edit-btn {
+            display: inline-block; background: white; color: #1a5c2a;
+            padding: 12px 28px; border-radius: 10px; border: 2px solid #1a5c2a;
+            text-decoration: none; font-weight: 700; margin-top: 10px; margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+<div class="topbar">
+    <span>🌾 {{ t.app_title }}</span>
+    <div>
+        <a href="/dashboard">🏠 {{ t.dashboard }}</a>
+        <a href="/logout">🚪 {{ t.logout }}</a>
+    </div>
+</div>
+
+<div class="content">
+    <div class="card">
+        <div class="profile-header">
+            <div class="avatar">👨‍🌾</div>
+            <h2>{{ farmer.farmer_name }}</h2>
+            <p>{{ farmer.email }}</p>
+        </div>
+
+        <div class="section-title">{{ t.personal_info }}</div>
+        <div class="info-grid">
+            <div class="info-item"><label>{{ t.aadhar_number }}</label><p>XXXX-XXXX-{{ farmer.aadhar[-4:] }}</p></div>
+            <div class="info-item"><label>{{ t.age }}</label><p>{{ farmer.age or 'N/A' }} years</p></div>
+            <div class="info-item"><label>{{ t.education }}</label><p>{{ farmer.education or 'N/A' }}</p></div>
+            <div class="info-item"><label>{{ t.phone_number }}</label><p>+91 {{ farmer.phone }}</p></div>
+            <div class="info-item"><label>{{ t.family_members }}</label><p>{{ farmer.family_members or 'N/A' }}</p></div>
+            <div class="info-item"><label>Registered On</label><p>{{ farmer.created_at[:10] }}</p></div>
+        </div>
+
+        <div class="section-title">{{ t.residence_address }}</div>
+        <div class="info-grid">
+            <div class="info-item"><label>{{ t.village }}</label><p>{{ farmer.village or 'N/A' }}</p></div>
+            <div class="info-item"><label>{{ t.city }}</label><p>{{ farmer.city or 'N/A' }}</p></div>
+            <div class="info-item"><label>{{ t.country }}</label><p>{{ farmer.country or 'India' }}</p></div>
+        </div>
+
+        <div class="section-title">{{ t.land_location }}</div>
+        <div class="info-grid">
+            <div class="info-item"><label>{{ t.land_village }}</label><p>{{ farmer.land_village or 'N/A' }}</p></div>
+            <div class="info-item"><label>{{ t.land_city }}</label><p>{{ farmer.land_city or 'N/A' }}</p></div>
+        </div>
+
+        <a href="/dashboard" class="back-btn">← {{ t.back_to_dashboard }}</a>
+        <a href="/edit-profile" class="edit-btn">✏️ {{ t.edit_profile }}</a>
+    </div>
+
+    <div class="card">
+        <div class="section-title" style="margin-top:0;">🌾 {{ t.my_crop_history }}</div>
+        <p style="color:#777; font-size:13px; margin-bottom:18px;">
+            ఏ సంవత్సరం, ఏ నెల, ఏ పంట వేశారో, market price, profit/loss వివరాలు ఇక్కడ సేవ్ చేసుకోండి.
+        </p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for cat, msg in messages %}
+                <div style="background:{{ '#e8f5e9' if cat=='success' else '#ffebee' }};
+                    color:{{ '#2e7d32' if cat=='success' else '#c62828' }};
+                    padding:10px 14px; border-radius:8px; margin-bottom:14px; font-size:13px;">{{ msg }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST" action="/add-crop-history" class="history-form">
+            <div class="history-grid">
+                <div class="form-group">
+                    <label>{{ t.year }} <span class="req">*</span></label>
+                    <input type="text" name="year" placeholder="e.g. 2025-26" required>
+                </div>
+                <div class="form-group">
+                    <label>{{ t.month }}</label>
+                    <select name="month">
+                        <option value="">Select month</option>
+                        <option>January</option><option>February</option><option>March</option>
+                        <option>April</option><option>May</option><option>June</option>
+                        <option>July</option><option>August</option><option>September</option>
+                        <option>October</option><option>November</option><option>December</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>{{ t.crop_name }} <span class="req">*</span></label>
+                    <input type="text" name="crop_name" placeholder="e.g. Rice, Cotton" required>
+                </div>
+                <div class="form-group">
+                    <label>{{ t.market_price }} (₹ / quintal)</label>
+                    <input type="number" step="0.01" name="market_price" placeholder="e.g. 2200">
+                </div>
+                <div class="form-group">
+                    <label>{{ t.result }}</label>
+                    <select name="result_type">
+                        <option value="profit">📈 {{ t.profit }}</option>
+                        <option value="loss">📉 {{ t.loss }}</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>{{ t.amount }} (₹)</label>
+                    <input type="number" step="0.01" name="amount" placeholder="Profit/Loss amount">
+                </div>
+                <div class="form-group">
+                    <label>{{ t.harvest_date }}</label>
+                    <input type="date" name="harvest_date">
+                </div>
+                <div class="form-group">
+                    <label>{{ t.notes }}</label>
+                    <input type="text" name="notes" placeholder="Optional notes">
+                </div>
+            </div>
+            <button type="submit" class="add-btn">➕ {{ t.add_crop_record }}</button>
+        </form>
+
+        {% if history %}
+        <div class="history-table-wrap">
+        <table class="history-table">
+            <tr>
+                <th>{{ t.year }}</th><th>{{ t.month }}</th><th>{{ t.crop_name }}</th>
+                <th>{{ t.market_price }}</th><th>{{ t.result }}</th><th>{{ t.amount }}</th>
+                <th>{{ t.harvest_date }}</th><th>{{ t.notes }}</th><th></th>
+            </tr>
+            {% for h in history %}
+            <tr>
+                <td>{{ h.year }}</td>
+                <td>{{ h.month or '-' }}</td>
+                <td>{{ h.crop_name }}</td>
+                <td>{{ '₹' ~ h.market_price if h.market_price else '-' }}</td>
+                <td>
+                    {% if h.result_type == 'profit' %}
+                        <span class="tag profit">📈 {{ t.profit }}</span>
+                    {% else %}
+                        <span class="tag loss">📉 {{ t.loss }}</span>
+                    {% endif %}
+                </td>
+                <td>{{ '₹' ~ h.amount if h.amount else '-' }}</td>
+                <td>{{ h.harvest_date or '-' }}</td>
+                <td>{{ h.notes or '-' }}</td>
+                <td><a href="/delete-crop-history/{{ h.id }}" class="del-link" onclick="return confirm('Delete this record?')">🗑️</a></td>
+            </tr>
+            {% endfor %}
+        </table>
+        </div>
+        {% else %}
+        <p style="color:#999; text-align:center; padding:20px;">No crop records added yet.</p>
+        {% endif %}
+    </div>
+</div>
+</body>
+</html>

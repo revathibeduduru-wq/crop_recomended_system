@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Profile</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f4f0; }
+        .topbar {
+            background: linear-gradient(135deg, #1a5c2a, #2d8c4e);
+            padding: 14px 24px; display: flex;
+            justify-content: space-between; align-items: center; color: white;
+        }
+        .topbar a { color: white; text-decoration: none; background: rgba(255,255,255,0.2);
+            padding: 7px 16px; border-radius: 20px; font-size: 13px; margin-left: 8px; }
+        .content { max-width: 700px; margin: 30px auto; padding: 0 20px; }
+        .card {
+            background: white; border-radius: 16px;
+            padding: 30px; box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+        h2 { color: #1a5c2a; font-size: 22px; margin-bottom: 4px; }
+        .subtitle { color: #777; font-size: 13px; margin-bottom: 20px; }
+        .section-title { font-size: 13px; font-weight: 700; color: #2d8c4e;
+            text-transform: uppercase; letter-spacing: 1px; margin: 20px 0 14px;
+            padding-bottom: 6px; border-bottom: 2px solid #e8f5e9; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        .grid.full { grid-template-columns: 1fr; }
+        .form-group { display: flex; flex-direction: column; gap: 5px; }
+        label { font-size: 13px; font-weight: 600; color: #444; }
+        input, select {
+            padding: 10px 14px; border: 2px solid #e0e0e0; border-radius: 8px;
+            font-size: 14px; outline: none;
+        }
+        input:focus, select:focus { border-color: #2d8c4e; }
+        .pw-wrap { position: relative; }
+        .pw-wrap input { padding-right: 42px; width: 100%; }
+        .pw-toggle {
+            position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+            cursor: pointer; font-size: 18px; background: none; border: none;
+        }
+        .btn {
+            padding: 13px 28px; background: linear-gradient(135deg, #1a5c2a, #2d8c4e);
+            color: white; border: none; border-radius: 10px;
+            font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 22px;
+        }
+        .btn:hover { opacity: 0.9; }
+        .cancel-btn {
+            display: inline-block; padding: 13px 28px; background: white; color: #555;
+            border: 2px solid #ddd; border-radius: 10px;
+            font-size: 15px; font-weight: 700; text-decoration: none; margin-top: 22px; margin-left: 10px;
+        }
+        .error {
+            background: #ffebee; color: #c62828;
+            padding: 12px 16px; border-radius: 8px;
+            margin-bottom: 18px; font-size: 14px;
+            border-left: 4px solid #c62828;
+        }
+        .note {
+            background: #fff8e1; color: #f57f17;
+            padding: 10px 14px; border-radius: 8px;
+            margin-bottom: 18px; font-size: 13px;
+        }
+        span.req { color: #e53935; }
+    </style>
+</head>
+<body>
+<div class="topbar">
+    <span>🌾 {{ t.app_title }}</span>
+    <div>
+        <a href="/profile">👤 {{ t.my_profile }}</a>
+        <a href="/logout">🚪 {{ t.logout }}</a>
+    </div>
+</div>
+
+<div class="content">
+    <div class="card">
+        <h2>✏️ {{ t.edit_profile }}</h2>
+        <p class="subtitle">మీ వివరాలు మార్చుకోండి. మార్చిన తర్వాత login కి కొత్త వివరాలు వాడాలి.</p>
+
+        {% if error %}
+        <div class="error">⚠️ {{ error }}</div>
+        {% endif %}
+
+        <form method="POST" action="/edit-profile">
+            <div class="section-title">{{ t.personal_info }}</div>
+            <div class="grid">
+                <div class="form-group">
+                    <label>{{ t.farmer_name }} <span class="req">*</span></label>
+                    <input type="text" name="farmer_name" value="{{ farmer.farmer_name }}" required>
+                </div>
+                <div class="form-group">
+                    <label>{{ t.email }} <span class="req">*</span></label>
+                    <input type="email" name="email" value="{{ farmer.email }}" required>
+                </div>
+                <div class="form-group">
+                    <label>{{ t.aadhar_number }} <span class="req">*</span></label>
+                    <input type="text" name="aadhar" value="{{ farmer.aadhar }}" maxlength="12" required>
+                </div>
+                <div class="form-group">
+                    <label>{{ t.age }}</label>
+                    <input type="number" name="age" value="{{ farmer.age or '' }}" min="18" max="100">
+                </div>
+                <div class="form-group">
+                    <label>{{ t.education }}</label>
+                    <select name="education">
+                        <option value="" {% if not farmer.education %}selected{% endif %}>Select education</option>
+                        {% for opt in ['No formal education','Primary School','Secondary School (10th)','Higher Secondary (12th)','Diploma','Graduate','Post Graduate'] %}
+                        <option {% if farmer.education == opt %}selected{% endif %}>{{ opt }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>{{ t.phone_number }} <span class="req">*</span></label>
+                    <input type="text" name="phone" value="{{ farmer.phone }}" maxlength="10" required>
+                </div>
+                <div class="form-group">
+                    <label>{{ t.family_members }}</label>
+                    <input type="number" name="family_members" value="{{ farmer.family_members or '' }}" min="1">
+                </div>
+            </div>
+
+            <div class="section-title">{{ t.residence_address }}</div>
+            <div class="grid">
+                <div class="form-group">
+                    <label>{{ t.village }}</label>
+                    <input type="text" name="village" value="{{ farmer.village or '' }}">
+                </div>
+                <div class="form-group">
+                    <label>{{ t.city }}</label>
+                    <input type="text" name="city" value="{{ farmer.city or '' }}">
+                </div>
+                <div class="form-group full">
+                    <label>{{ t.country }}</label>
+                    <input type="text" name="country" value="{{ farmer.country or 'India' }}">
+                </div>
+            </div>
+
+            <div class="section-title">{{ t.land_location }}</div>
+            <div class="grid">
+                <div class="form-group">
+                    <label>{{ t.land_village }}</label>
+                    <input type="text" name="land_village" value="{{ farmer.land_village or '' }}">
+                </div>
+                <div class="form-group">
+                    <label>{{ t.land_city }}</label>
+                    <input type="text" name="land_city" value="{{ farmer.land_city or '' }}">
+                </div>
+            </div>
+
+            <div class="section-title">🔒 Change Password (Optional)</div>
+            <div class="note">⚠️ Password ఖచ్చితంగా మార్చాలంటే మాత్రమే ఈ field నింపండి. ఖాళీగా వదిలేస్తే పాత password అలాగే ఉంటుంది.</div>
+            <div class="grid full">
+                <div class="form-group">
+                    <label>{{ t.new_password }}</label>
+                    <div class="pw-wrap">
+                        <input type="password" name="new_password" id="newPw" placeholder="Leave blank to keep current password">
+                        <button type="button" class="pw-toggle" onclick="togglePw('newPw', this)">👁️</button>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn">💾 {{ t.save_changes }}</button>
+            <a href="/profile" class="cancel-btn">✖️ Cancel</a>
+        </form>
+    </div>
+</div>
+
+<script>
+function togglePw(id, btn) {
+    const input = document.getElementById(id);
+    if (input.type === "password") { input.type = "text"; btn.textContent = "🙈"; }
+    else { input.type = "password"; btn.textContent = "👁️"; }
+}
+</script>
+</body>
+</html>

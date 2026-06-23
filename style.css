@@ -1,0 +1,288 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [contenteditable="true"]:focus { outline: 2px dashed #7F77DD; outline-offset: 2px; border-radius: 4px; }
+  [contenteditable="true"]:hover { background: rgba(127,119,221,0.07); border-radius: 3px; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0.5rem 0 1rem; }
+  .edit-hint { font-size: 11.5px; color: var(--color-text-secondary); background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 6px 14px; display: inline-flex; align-items: center; gap: 5px; margin-bottom: 10px; }
+  .card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); overflow: hidden; }
+
+  /* HEADER */
+  .hdr { background: linear-gradient(135deg, #26215C 0%, #3C3489 60%, #534AB7 100%); padding: 2rem 2.2rem 1.6rem; position: relative; overflow: hidden; }
+  .hdr::before { content: ''; position: absolute; right: -40px; top: -40px; width: 200px; height: 200px; border-radius: 50%; background: rgba(174,169,236,0.08); }
+  .hdr::after { content: ''; position: absolute; right: 60px; bottom: -30px; width: 120px; height: 120px; border-radius: 50%; background: rgba(174,169,236,0.05); }
+  .hdr-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
+  .hdr-left {}
+  .h-name { font-size: 30px; font-weight: 500; color: #EEEDFE; letter-spacing: -0.3px; }
+  .h-role { font-size: 13.5px; color: #AFA9EC; margin-top: 3px; }
+  .h-college { font-size: 12px; color: #CECBF6; margin-top: 5px; display: flex; align-items: center; gap: 4px; }
+  .hdr-right { display: flex; flex-direction: column; gap: 5px; align-items: flex-end; }
+  .hdr-right span { font-size: 12px; color: #CECBF6; display: flex; align-items: center; gap: 4px; }
+  .hdr-right i { font-size: 13px; color: #AFA9EC; }
+  .tag-row { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+  .htag { background: rgba(255,255,255,0.1); color: #EEEDFE; font-size: 11px; padding: 3px 10px; border-radius: 20px; border: 0.5px solid rgba(255,255,255,0.18); }
+
+  /* BODY */
+  .body { display: grid; grid-template-columns: 250px 1fr; }
+  .sidebar { background: #F4F3FD; padding: 1.6rem 1.4rem; border-right: 0.5px solid var(--color-border-tertiary); }
+  .main { padding: 1.6rem 1.8rem; }
+
+  .sec { margin-bottom: 1.5rem; }
+  .sec-lbl { font-size: 10px; font-weight: 500; letter-spacing: 1.4px; color: #534AB7; text-transform: uppercase; margin-bottom: 9px; display: flex; align-items: center; gap: 5px; }
+  .sec-lbl::after { content: ''; flex: 1; height: 0.5px; background: #AFA9EC; }
+
+  /* skills */
+  .sk { margin-bottom: 8px; }
+  .sk-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; }
+  .sk-name { font-size: 12.5px; color: var(--color-text-primary); }
+  .sk-pct { font-size: 11px; color: #7F77DD; }
+  .sk-bg { height: 4px; background: #D3D1C7; border-radius: 10px; overflow: hidden; }
+  .sk-fill { height: 100%; background: #534AB7; border-radius: 10px; }
+
+  /* tools */
+  .tools { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip { font-size: 11px; background: #EEEDFE; color: #3C3489; padding: 3px 9px; border-radius: 12px; border: 0.5px solid #AFA9EC; }
+
+  /* sidebar items */
+  .s-item { font-size: 12px; color: var(--color-text-secondary); padding: 4px 0; border-bottom: 0.5px dashed #D3D1C7; display: flex; gap: 5px; align-items: flex-start; }
+  .s-item i { color: #534AB7; font-size: 13px; margin-top: 1px; flex-shrink: 0; }
+  .lang-r { display: flex; justify-content: space-between; font-size: 12.5px; padding: 3px 0; }
+  .lang-l { font-size: 11px; color: #7F77DD; }
+  .hobby-row { display: flex; flex-wrap: wrap; gap: 5px; }
+  .hobby { font-size: 11px; background: white; color: #534AB7; padding: 3px 9px; border-radius: 12px; border: 0.5px solid #AFA9EC; }
+
+  /* objective */
+  .obj-text { font-size: 13px; color: var(--color-text-secondary); line-height: 1.7; border-left: 3px solid #534AB7; padding-left: 12px; background: #F4F3FD; border-radius: 0 6px 6px 0; padding: 10px 12px; }
+
+  /* education */
+  .edu { display: flex; gap: 10px; margin-bottom: 10px; }
+  .edu-dot { width: 34px; height: 34px; background: #26215C; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .edu-dot i { color: #EEEDFE; font-size: 16px; }
+  .edu-deg { font-size: 13.5px; font-weight: 500; color: var(--color-text-primary); }
+  .edu-uni { font-size: 12px; color: var(--color-text-secondary); margin-top: 1px; }
+  .edu-yr { font-size: 11.5px; color: #534AB7; margin-top: 2px; }
+  .cgpa-badge { display: inline-block; background: #EEEDFE; color: #3C3489; font-size: 11px; padding: 2px 8px; border-radius: 8px; margin-left: 6px; border: 0.5px solid #AFA9EC; }
+
+  /* projects */
+  .proj { background: #F4F3FD; border-radius: var(--border-radius-md); padding: 10px 13px; margin-bottom: 8px; border-left: 3px solid #534AB7; }
+  .proj-name { font-size: 13.5px; font-weight: 500; color: #26215C; }
+  .proj-desc { font-size: 12px; color: #3C3489; margin-top: 3px; line-height: 1.55; }
+  .proj-tags { display: flex; gap: 4px; margin-top: 6px; flex-wrap: wrap; }
+  .ptag { font-size: 11px; background: white; color: #534AB7; padding: 2px 7px; border-radius: 8px; border: 0.5px solid #AFA9EC; }
+
+  /* internship / experience */
+  .exp { margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .exp:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .exp-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+  .exp-role { font-size: 13.5px; font-weight: 500; color: var(--color-text-primary); }
+  .exp-badge { font-size: 11px; color: #534AB7; background: #EEEDFE; padding: 2px 8px; border-radius: 10px; white-space: nowrap; flex-shrink: 0; border: 0.5px solid #AFA9EC; }
+  .exp-org { font-size: 12px; color: var(--color-text-secondary); margin: 2px 0 6px; }
+  .exp-pts { padding-left: 13px; }
+  .exp-pts li { font-size: 12.5px; color: var(--color-text-secondary); line-height: 1.6; margin-bottom: 2px; list-style: none; position: relative; }
+  .exp-pts li::before { content: 'â–¸'; color: #7F77DD; position: absolute; left: -13px; font-size: 10px; top: 3px; }
+
+  /* achievements */
+  .ach { display: flex; gap: 8px; margin-bottom: 7px; align-items: flex-start; }
+  .ach-icon { width: 26px; height: 26px; background: #EEEDFE; border-radius: 6px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .ach-icon i { color: #534AB7; font-size: 14px; }
+  .ach-text { font-size: 12.5px; color: var(--color-text-secondary); line-height: 1.5; }
+  .ach-text strong { color: var(--color-text-primary); font-weight: 500; }
+
+  /* stat strip */
+  .stats { display: flex; gap: 10px; margin-top: 10px; }
+  .stat { flex: 1; background: #EEEDFE; border-radius: var(--border-radius-md); padding: 8px; text-align: center; }
+  .stat-n { font-size: 18px; font-weight: 500; color: #3C3489; }
+  .stat-l { font-size: 10px; color: #7F77DD; margin-top: 1px; }
+
+  .tip { font-size: 11.5px; color: var(--color-text-secondary); text-align: center; margin-top: 8px; }
+</style>
+
+<div class="wrap">
+  <div class="edit-hint"><i class="ti ti-pencil" style="font-size:13px;" aria-hidden="true"></i> Click any text to edit it</div>
+  <div class="card">
+
+    <div class="hdr">
+      <div class="hdr-top">
+        <div class="hdr-left">
+          <div class="h-name" contenteditable="true">Renu</div>
+          <div class="h-role" contenteditable="true">B.Tech 3rd Year â€” Artificial Intelligence &amp; Machine Learning</div>
+          <div class="h-college"><i class="ti ti-building" style="font-size:13px;" aria-hidden="true"></i><span contenteditable="true">Gouthami Institute of Technology &amp; Management for Women, Andhra Pradesh</span></div>
+        </div>
+        <div class="hdr-right">
+          <span><i class="ti ti-mail" aria-hidden="true"></i><span contenteditable="true">renu@gmail.com</span></span>
+          <span><i class="ti ti-phone" aria-hidden="true"></i><span contenteditable="true">+91 98765 43210</span></span>
+          <span><i class="ti ti-map-pin" aria-hidden="true"></i><span contenteditable="true">Proddatur, Andhra Pradesh</span></span>
+          <span><i class="ti ti-brand-github" aria-hidden="true"></i><span contenteditable="true">github.com/renu-aiml</span></span>
+          <span><i class="ti ti-brand-linkedin" aria-hidden="true"></i><span contenteditable="true">linkedin.com/in/renu</span></span>
+        </div>
+      </div>
+      <div class="tag-row">
+        <span class="htag" contenteditable="true">Machine Learning</span>
+        <span class="htag" contenteditable="true">Deep Learning</span>
+        <span class="htag" contenteditable="true">Python</span>
+        <span class="htag" contenteditable="true">NLP</span>
+        <span class="htag" contenteditable="true">Data Science</span>
+        <span class="htag" contenteditable="true">Flask / Web Dev</span>
+      </div>
+    </div>
+
+    <div class="body">
+
+      <div class="sidebar">
+
+        <div class="sec">
+          <div class="sec-lbl">Technical skills</div>
+          <div class="sk"><div class="sk-top"><span class="sk-name" contenteditable="true">Python</span><span class="sk-pct">90%</span></div><div class="sk-bg"><div class="sk-fill" style="width:90%"></div></div></div>
+          <div class="sk"><div class="sk-top"><span class="sk-name" contenteditable="true">Machine Learning</span><span class="sk-pct">85%</span></div><div class="sk-bg"><div class="sk-fill" style="width:85%"></div></div></div>
+          <div class="sk"><div class="sk-top"><span class="sk-name" contenteditable="true">Deep Learning</span><span class="sk-pct">78%</span></div><div class="sk-bg"><div class="sk-fill" style="width:78%"></div></div></div>
+          <div class="sk"><div class="sk-top"><span class="sk-name" contenteditable="true">Data Analysis</span><span class="sk-pct">82%</span></div><div class="sk-bg"><div class="sk-fill" style="width:82%"></div></div></div>
+          <div class="sk"><div class="sk-top"><span class="sk-name" contenteditable="true">SQL</span><span class="sk-pct">75%</span></div><div class="sk-bg"><div class="sk-fill" style="width:75%"></div></div></div>
+          <div class="sk"><div class="sk-top"><span class="sk-name" contenteditable="true">Flask / Web Dev</span><span class="sk-pct">72%</span></div><div class="sk-bg"><div class="sk-fill" style="width:72%"></div></div></div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-lbl">Libraries &amp; Tools</div>
+          <div class="tools">
+            <span class="chip" contenteditable="true">NumPy</span>
+            <span class="chip" contenteditable="true">Pandas</span>
+            <span class="chip" contenteditable="true">Scikit-learn</span>
+            <span class="chip" contenteditable="true">TensorFlow</span>
+            <span class="chip" contenteditable="true">Keras</span>
+            <span class="chip" contenteditable="true">Matplotlib</span>
+            <span class="chip" contenteditable="true">Seaborn</span>
+            <span class="chip" contenteditable="true">Flask</span>
+            <span class="chip" contenteditable="true">Google Colab</span>
+            <span class="chip" contenteditable="true">Jupyter</span>
+            <span class="chip" contenteditable="true">Git / GitHub</span>
+            <span class="chip" contenteditable="true">VS Code</span>
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-lbl">Certifications</div>
+          <div class="s-item"><i class="ti ti-certificate" aria-hidden="true"></i><span contenteditable="true">NPTEL â€” Introduction to Machine Learning</span></div>
+          <div class="s-item"><i class="ti ti-certificate" aria-hidden="true"></i><span contenteditable="true">Google ML Crash Course (Completed)</span></div>
+          <div class="s-item"><i class="ti ti-certificate" aria-hidden="true"></i><span contenteditable="true">Kaggle â€” Python &amp; Data Science</span></div>
+          <div class="s-item"><i class="ti ti-certificate" aria-hidden="true"></i><span contenteditable="true">Coursera â€” Neural Networks (DeepLearning.AI)</span></div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-lbl">Languages</div>
+          <div class="lang-r"><span contenteditable="true">Telugu</span><span class="lang-l">Native</span></div>
+          <div class="lang-r"><span contenteditable="true">English</span><span class="lang-l">Proficient</span></div>
+          <div class="lang-r"><span contenteditable="true">Hindi</span><span class="lang-l">Basic</span></div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-lbl">Interests</div>
+          <div class="hobby-row">
+            <span class="hobby" contenteditable="true">AI Research</span>
+            <span class="hobby" contenteditable="true">Kaggle</span>
+            <span class="hobby" contenteditable="true">Hackathons</span>
+            <span class="hobby" contenteditable="true">Open Source</span>
+            <span class="hobby" contenteditable="true">Tech Blogs</span>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="main">
+
+        <div class="sec">
+          <div class="sec-lbl">Career Objective</div>
+          <div class="obj-text" contenteditable="true">Motivated B.Tech AI/ML student seeking internship or project opportunities to apply my knowledge in machine learning, data science, and intelligent system development. Eager to contribute to real-world AI solutions and grow through hands-on industry experience.</div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-lbl">Education</div>
+          <div class="edu">
+            <div class="edu-dot"><i class="ti ti-school" aria-hidden="true"></i></div>
+            <div>
+              <div class="edu-deg" contenteditable="true">B.Tech â€” Artificial Intelligence &amp; Machine Learning<span class="cgpa-badge" contenteditable="true">CGPA: 8.2</span></div>
+              <div class="edu-uni" contenteditable="true">Gouthami Institute of Technology &amp; Management for Women</div>
+              <div class="edu-yr" contenteditable="true">JNTU Anantapur Â• 2022 â€“ 2026 Â• 3rd Year (Currently Pursuing)</div>
+            </div>
+          </div>
+          <div class="edu">
+            <div class="edu-dot"><i class="ti ti-book" aria-hidden="true"></i></div>
+            <div>
+              <div class="edu-deg" contenteditable="true">Intermediate â€” MPC (Mathematics, Physics, Chemistry)</div>
+              <div class="edu-uni" contenteditable="true">Sri Chaitanya Junior College, Andhra Pradesh</div>
+              <div class="edu-yr" contenteditable="true">Board of Intermediate Education AP Â• 2020 â€“ 2022 Â• 93.4%</div>
+            </div>
+          </div>
+          <div class="edu">
+            <div class="edu-dot"><i class="ti ti-pencil" aria-hidden="true"></i></div>
+            <div>
+              <div class="edu-deg" contenteditable="true">SSC â€” 10th Standard</div>
+              <div class="edu-uni" contenteditable="true">Z.P. High School / Your School Name</div>
+              <div class="edu-yr" contenteditable="true">Board of Secondary Education AP Â• 2020 Â• 95%</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-lbl">Internships &amp; Training</div>
+          <div class="exp">
+            <div class="exp-head">
+              <div class="exp-role" contenteditable="true">AI/ML Intern</div>
+              <span class="exp-badge" contenteditable="true">Jun 2025 â€“ Aug 2025</span>
+            </div>
+            <div class="exp-org" contenteditable="true">Digital India Internship Scheme 2026 Â• Government of India (Remote)</div>
+            <ul class="exp-pts">
+              <li contenteditable="true">Developed a Crop Recommendation System using Random Forest classifier with 94% accuracy</li>
+              <li contenteditable="true">Deployed ML model as a REST API using Flask framework on Windows environment</li>
+              <li contenteditable="true">Performed data preprocessing and feature engineering on agricultural datasets</li>
+            </ul>
+          </div>
+          <div class="exp">
+            <div class="exp-head">
+              <div class="exp-role" contenteditable="true">Data Science Workshop Trainee</div>
+              <span class="exp-badge" contenteditable="true">Jan 2025</span>
+            </div>
+            <div class="exp-org" contenteditable="true">GITAM College â€” Internal Training Program</div>
+            <ul class="exp-pts">
+              <li contenteditable="true">Completed hands-on training in Python data science stack: NumPy, Pandas, Matplotlib</li>
+              <li contenteditable="true">Built and evaluated classification and regression models on real-world datasets</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-lbl">Academic Projects</div>
+          <div class="proj">
+            <div class="proj-name" contenteditable="true">Crop Recommendation ML System</div>
+            <div class="proj-desc" contenteditable="true">Flask web application that recommends best crops based on soil nutrients and climate. Used scikit-learn Random Forest model trained on agricultural dataset with 94% accuracy.</div>
+            <div class="proj-tags"><span class="ptag">Python</span><span class="ptag">Flask</span><span class="ptag">Scikit-learn</span><span class="ptag">Pandas</span></div>
+          </div>
+          <div class="proj">
+            <div class="proj-name" contenteditable="true">Campus Connect â€” Smart Campus Platform</div>
+            <div class="proj-desc" contenteditable="true">Full-stack campus management platform built for Women's Hackathon with AI-powered features, event management, student collaboration, and real-time notifications.</div>
+            <div class="proj-tags"><span class="ptag">Node.js</span><span class="ptag">React</span><span class="ptag">MongoDB</span><span class="ptag">AI</span></div>
+          </div>
+          <div class="proj">
+            <div class="proj-name" contenteditable="true">Netflix Dataset Analysis &amp; Feature Engineering</div>
+            <div class="proj-desc" contenteditable="true">Preprocessed Netflix titles dataset in Google Colab, handling missing values and engineering 20+ new features for building a content recommendation model.</div>
+            <div class="proj-tags"><span class="ptag">Python</span><span class="ptag">Pandas</span><span class="ptag">Google Colab</span><span class="ptag">EDA</span></div>
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-lbl">Achievements &amp; Activities</div>
+          <div class="ach"><div class="ach-icon"><i class="ti ti-trophy" aria-hidden="true"></i></div><div class="ach-text"><strong contenteditable="true">Women's Hackathon Participant</strong> â€” <span contenteditable="true">Built COMPAS, a women's connection platform; shortlisted in top entries</span></div></div>
+          <div class="ach"><div class="ach-icon"><i class="ti ti-star" aria-hidden="true"></i></div><div class="ach-text"><strong contenteditable="true">NPTEL Elite Certificate</strong> â€” <span contenteditable="true">Scored in top 10% in Introduction to Machine Learning course</span></div></div>
+          <div class="ach"><div class="ach-icon"><i class="ti ti-users" aria-hidden="true"></i></div><div class="ach-text"><strong contenteditable="true">CSP Project Presentation</strong> â€” <span contenteditable="true">Presented research on "Internet Usages in Villages" at college symposium</span></div></div>
+          <div class="ach"><div class="ach-icon"><i class="ti ti-code" aria-hidden="true"></i></div><div class="ach-text"><strong contenteditable="true">Active GitHub Contributor</strong> â€” <span contenteditable="true">Maintains 10+ repositories including ML projects and web applications</span></div></div>
+          <div class="stats">
+            <div class="stat"><div class="stat-n" contenteditable="true">8.2</div><div class="stat-l">Current CGPA</div></div>
+            <div class="stat"><div class="stat-n" contenteditable="true">5+</div><div class="stat-l">ML Projects</div></div>
+            <div class="stat"><div class="stat-n" contenteditable="true">2</div><div class="stat-l">Hackathons</div></div>
+            <div class="stat"><div class="stat-n" contenteditable="true">4</div><div class="stat-l">Certifications</div></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+  <p class="tip"><i class="ti ti-info-circle" style="font-size:12px; vertical-align:-2px;" aria-hidden="true"></i> Click any field to edit Â• Press Ctrl+P to save as PDF</p>
+</div>

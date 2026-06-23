@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crop Recommendation</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .topbar {
+            background: linear-gradient(135deg, #1a5c2a, #2d8c4e);
+            padding: 12px 24px;
+            display: flex; justify-content: space-between; align-items: center;
+            color: white;
+        }
+        .topbar .farmer-info { display: flex; align-items: center; gap: 10px; }
+        .topbar .farmer-info span { font-size: 15px; font-weight: 600; }
+        .topbar .actions a {
+            background: rgba(255,255,255,0.2);
+            color: white; text-decoration: none;
+            padding: 7px 16px; border-radius: 20px; font-size: 13px;
+            margin-left: 8px; transition: background 0.2s;
+        }
+        .topbar .actions a:hover { background: rgba(255,255,255,0.35); }
+        .lang-mini select {
+            padding: 6px 10px; border-radius: 16px; border: none;
+            font-size: 12px; font-weight: 600; margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="topbar">
+        <div class="farmer-info">
+            🌾 <span>{{ t.welcome }}, {{ farmer.farmer_name }}!</span>
+        </div>
+        <div class="actions">
+            <span class="lang-mini">
+                <select onchange="setLang(this.value)">
+                    {% for code, name in available_languages.items() %}
+                    <option value="{{ code }}" {% if code == current_lang_code %}selected{% endif %}>{{ name }}</option>
+                    {% endfor %}
+                </select>
+            </span>
+            <a href="/profile">👤 {{ t.my_profile }}</a>
+            <a href="/logout">🚪 {{ t.logout }}</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <h2>🌾 {{ t.crop_recommendation }}</h2>
+
+        <form action="/predict" method="post">
+            Nitrogen: <input type="text" name="N"><br><br>
+            Phosphorus: <input type="text" name="P"><br><br>
+            Potassium: <input type="text" name="K"><br><br>
+            Temperature: <input type="text" name="temperature"><br><br>
+            Humidity: <input type="text" name="humidity"><br><br>
+            pH: <input type="text" name="ph"><br><br>
+            Rainfall: <input type="text" name="rainfall"><br><br>
+            <input type="submit" value="{{ t.predict_btn }}">
+        </form>
+
+        {% if prediction_text %}
+            <h2 class="result">{{ prediction_text }}</h2>
+        {% endif %}
+        {% if confidence %}
+            <p class="confidence">{{ confidence }}</p>
+        {% endif %}
+        {% if crop_image %}
+            <img src="{{ url_for('static', filename=crop_image) }}" width="250">
+        {% endif %}
+        {% if error %}
+            <p class="error">{{ error }}</p>
+        {% endif %}
+    </div>
+
+<script>
+function setLang(code) {
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = '/set-language';
+    const inp = document.createElement('input');
+    inp.type = 'hidden'; inp.name = 'language'; inp.value = code;
+    form.appendChild(inp);
+    document.body.appendChild(form);
+    form.submit();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmer Registration</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #1a5c2a 0%, #2d8c4e 50%, #4caf50 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            width: 100%;
+            max-width: 700px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .logo { text-align: center; margin-bottom: 10px; font-size: 40px; }
+        h2 { text-align: center; color: #1a5c2a; margin-bottom: 5px; font-size: 24px; }
+        .subtitle { text-align: center; color: #666; margin-bottom: 25px; font-size: 14px; }
+        .section-title {
+            font-size: 13px; font-weight: 700; color: #2d8c4e;
+            text-transform: uppercase; letter-spacing: 1px;
+            margin: 20px 0 12px; padding-bottom: 6px;
+            border-bottom: 2px solid #e8f5e9;
+        }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        .grid.full { grid-template-columns: 1fr; }
+        .form-group { display: flex; flex-direction: column; gap: 5px; }
+        label { font-size: 13px; font-weight: 600; color: #444; }
+        input, select {
+            padding: 10px 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+            outline: none;
+        }
+        input:focus, select:focus { border-color: #2d8c4e; }
+        .btn {
+            width: 100%; padding: 14px;
+            background: linear-gradient(135deg, #1a5c2a, #2d8c4e);
+            color: white; border: none; border-radius: 10px;
+            font-size: 16px; font-weight: 700; cursor: pointer;
+            margin-top: 20px; transition: opacity 0.2s;
+        }
+        .btn:hover { opacity: 0.9; }
+        .error {
+            background: #ffebee; color: #c62828;
+            padding: 12px 16px; border-radius: 8px;
+            margin-bottom: 15px; font-size: 14px;
+            border-left: 4px solid #c62828;
+        }
+        .login-link { text-align: center; margin-top: 16px; font-size: 14px; color: #666; }
+        .login-link a { color: #2d8c4e; font-weight: 600; text-decoration: none; }
+        span.req { color: #e53935; }
+        .pw-wrap { position: relative; }
+        .pw-wrap input { padding-right: 42px; }
+        .pw-toggle {
+            position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+            cursor: pointer; font-size: 18px; user-select: none; background: none; border: none;
+        }
+        .lang-select-wrap { margin-bottom: 18px; }
+        .lang-select-wrap select {
+            width: 100%; padding: 10px 14px; border: 2px solid #2d8c4e;
+            border-radius: 8px; font-size: 14px; background: #f0f7f0; color: #1a5c2a; font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="logo">🌾</div>
+    <h2>{{ t.signup_title }}</h2>
+    <p class="subtitle">{{ t.signup_subtitle }}</p>
+
+    <div class="lang-select-wrap">
+        <select id="langPicker" onchange="setLang(this.value)">
+            {% for code, name in available_languages.items() %}
+            <option value="{{ code }}" {% if code == current_lang_code %}selected{% endif %}>{{ name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    {% if error %}
+    <div class="error">⚠️ {{ error }}</div>
+    {% endif %}
+
+    <form method="POST" action="/signup">
+        <input type="hidden" name="language" id="languageField" value="{{ current_lang_code }}">
+
+        <div class="section-title">👤 {{ t.personal_info }}</div>
+        <div class="grid">
+            <div class="form-group">
+                <label>{{ t.farmer_name }} <span class="req">*</span></label>
+                <input type="text" name="farmer_name" placeholder="Enter full name" required>
+            </div>
+            <div class="form-group">
+                <label>{{ t.email }} <span class="req">*</span></label>
+                <input type="email" name="email" placeholder="example@email.com" required>
+            </div>
+            <div class="form-group">
+                <label>{{ t.aadhar_number }} <span class="req">*</span></label>
+                <input type="text" name="aadhar" placeholder="12-digit Aadhar number" maxlength="12" pattern="\d{12}" required>
+            </div>
+            <div class="form-group">
+                <label>{{ t.age }}</label>
+                <input type="number" name="age" placeholder="Age in years" min="18" max="100">
+            </div>
+            <div class="form-group">
+                <label>{{ t.education }}</label>
+                <select name="education">
+                    <option value="">Select education</option>
+                    <option>No formal education</option>
+                    <option>Primary School</option>
+                    <option>Secondary School (10th)</option>
+                    <option>Higher Secondary (12th)</option>
+                    <option>Diploma</option>
+                    <option>Graduate</option>
+                    <option>Post Graduate</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>{{ t.phone_number }} <span class="req">*</span></label>
+                <input type="text" name="phone" placeholder="10-digit mobile number" maxlength="10" pattern="\d{10}" required>
+            </div>
+            <div class="form-group">
+                <label>{{ t.family_members }}</label>
+                <input type="number" name="family_members" placeholder="Number of family members" min="1">
+            </div>
+            <div class="form-group">
+                <label>{{ t.password }} <span class="req">*</span></label>
+                <div class="pw-wrap">
+                    <input type="password" name="password" id="signupPw" placeholder="Minimum 6 characters" required>
+                    <button type="button" class="pw-toggle" onclick="togglePw('signupPw', this)">👁️</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-title">🏘️ {{ t.residence_address }}</div>
+        <div class="grid">
+            <div class="form-group">
+                <label>{{ t.village }}</label>
+                <input type="text" name="village" placeholder="Your village name">
+            </div>
+            <div class="form-group">
+                <label>{{ t.city }}</label>
+                <input type="text" name="city" placeholder="Your city/town">
+            </div>
+            <div class="form-group full">
+                <label>{{ t.country }}</label>
+                <input type="text" name="country" placeholder="Country" value="India">
+            </div>
+        </div>
+
+        <div class="section-title">🌾 {{ t.land_location }}</div>
+        <div class="grid">
+            <div class="form-group">
+                <label>{{ t.land_village }}</label>
+                <input type="text" name="land_village" placeholder="Village where land is located">
+            </div>
+            <div class="form-group">
+                <label>{{ t.land_city }}</label>
+                <input type="text" name="land_city" placeholder="City/area of land">
+            </div>
+        </div>
+
+        <button type="submit" class="btn">✅ {{ t.register_btn }}</button>
+    </form>
+    <div class="login-link">{{ t.already_registered }} <a href="/login">{{ t.login_here }}</a></div>
+</div>
+
+<script>
+function togglePw(id, btn) {
+    const input = document.getElementById(id);
+    if (input.type === "password") {
+        input.type = "text";
+        btn.textContent = "🙈";
+    } else {
+        input.type = "password";
+        btn.textContent = "👁️";
+    }
+}
+function setLang(code) {
+    document.getElementById('languageField').value = code;
+    // Persist immediately so the rest of the page (labels) reloads in that language
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = '/set-language';
+    const inp = document.createElement('input');
+    inp.type = 'hidden'; inp.name = 'language'; inp.value = code;
+    form.appendChild(inp);
+    document.body.appendChild(form);
+    form.submit();
+}
+</script>
+</body>
+</html>
