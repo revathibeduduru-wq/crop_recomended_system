@@ -9,33 +9,33 @@ from datetime import datetime, timedelta
 from cryptography.fernet import Fernet
 from translations import TRANSLATIONS, LANGUAGES, get_text
 
-# ─────────────────────────────────────────────────────────────────
-# STORAGE NOTE: All farmer data is stored 100% LOCALLY.
-# "farmers.db" is a SQLite file created automatically in this same
-# folder (D:\crop_project\farmers.db). No cloud service, no internet
-# connection, and no external server is used anywhere in this app.
-# Your data never leaves your computer.
-# ─────────────────────────────────────────────────────────────────
-
+# ─── Absolute paths — works both locally and on Render ────────────
+BASE_DIR   = os.path.dirname(os.path.abspath(__file__))
+DB_PATH    = os.path.join(BASE_DIR, "farmers.db")
+KEY_PATH   = os.path.join(BASE_DIR, "secret.key")
+MODEL_PATH = os.path.join(BASE_DIR, "model.pkl")
 
 app = Flask(__name__)
-app.secret_key = "crop_farmer_secret_key_2024"
+app.secret_key = os.environ.get("SECRET_KEY", "crop_farmer_secret_key_2024")
 
-# Simple admin password to view the farmer list. Change this to something
-# only you know.
-ADMIN_PASSWORD = "admin123"
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "admin123")
 
-# ─── Reversible password encryption (admin can view passwords) ────
-# A key file is created once and reused so encrypted passwords stay
-# readable across restarts. Keep "secret.key" private.
-KEY_FILE = "secret.key"
-if os.path.exists(KEY_FILE):
-    with open(KEY_FILE, "rb") as f:
+# ─── Reversible password encryption ───────────────────────────────
+# On Render: set FERNET_KEY environment variable for persistence.
+# Locally:   auto-generates and saves to secret.key file.
+_env_key = os.environ.get("FERNET_KEY", "")
+if _env_key:
+    _fernet_key = _env_key.encode()
+elif os.path.exists(KEY_PATH):
+    with open(KEY_PATH, "rb") as f:
         _fernet_key = f.read()
 else:
     _fernet_key = Fernet.generate_key()
-    with open(KEY_FILE, "wb") as f:
-        f.write(_fernet_key)
+    try:
+        with open(KEY_PATH, "wb") as f:
+            f.write(_fernet_key)
+    except Exception:
+        pass  # Render has read-only filesystem; key lives in memory only
 fernet = Fernet(_fernet_key)
 
 def encrypt_password(password):
@@ -47,10 +47,14 @@ def decrypt_password(token):
     except Exception:
         return "(unable to decrypt)"
 
-# Load trained model
-model = joblib.load("model.pkl")
+# ─── Load trained model ───────────────────────────────────────────
+try:
+    model = joblib.load(MODEL_PATH)
+except Exception as e:
+    print(f"WARNING: Could not load model: {e}")
+    model = None
 
-DB_PATH = "farmers.db"
+DB_PATH = os.path.join(BASE_DIR, "farmers.db")
 
 # ─── Database Setup ───────────────────────────────────────────────
 def get_db():
@@ -667,4 +671,4 @@ def admin_logout():
     return redirect(url_for("admin"))
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=False)
